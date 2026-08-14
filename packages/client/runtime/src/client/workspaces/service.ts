@@ -55,6 +55,8 @@ export class WorkspaceRuntime implements IWorkspaces {
   private readonly manager: WorkspaceManager
   /** In-flight blank-session creates keyed by workspace (connectWorkspace coalescing). */
   private readonly connecting = new Map<WorkspaceId, Promise<SessionId>>()
+  /** In-flight Host-cwd Session create for the unregistered default Workspace. */
+  private defaultConnecting: Promise<SessionId> | undefined
   /** Guards the runtime-owned one-shot initial-selection subscription. */
   private initialSelectionStarted = false
 
@@ -116,9 +118,28 @@ export class WorkspaceRuntime implements IWorkspaces {
   }
 
   /**
+   * Resolve the Session behind the implicit default Workspace. The Host owns
+   * that directory: `session.create({})` binds the new Session to its cwd.
+   * Reuse the current blank Session so repeated New Session gestures do not
+   * mint hidden empty rows, and coalesce concurrent startup/click creates.
+   * @returns a binding-resolvable Session id in the Host cwd.
+   */
+  private connectDefaultWorkspace(): Promise<SessionId> {
+    const sessions = this.sessions.list.getSnapshot()
+    const current = sessions.current === undefined ? undefined : sessions.byId[sessions.current]
+    if (current?.blank === true) return Promise.resolve(current.id)
+    if (this.defaultConnecting !== undefined) return this.defaultConnecting
+    const attempt = this.sessions.create()
+      .finally(() => { this.defaultConnecting = undefined })
+    this.defaultConnecting = attempt
+    return attempt
+  }
+
+  /**
    * Follow the first complete Workspace/Session baseline and select a default
    * session exactly once. A restored current session wins; otherwise the most
-   * recent Workspace is connected (reusing or creating its blank session).
+   * recent Workspace is connected (reusing or creating its blank session),
+   * falling back to a Session in the Host cwd when no Workspace is registered.
    * Later explicit clears stay cleared instead of retriggering this startup
    * policy. A failed connect may retry on the next baseline projection.
    * @returns disposer for the baseline subscription; late work cannot navigate after disposal.
@@ -136,12 +157,15 @@ export class WorkspaceRuntime implements IWorkspaces {
       if (!workspace.baselinesReady) return
       const current = this.sessions.list.getSnapshot().current
       const target = workspace.recentWorkspaceId
-      if (current !== undefined || target === undefined) {
+      if (current !== undefined) {
         state = 'done'
         return
       }
       state = 'connecting'
-      void this.connectWorkspace(target).then(
+      const connect = target === undefined
+        ? this.connectDefaultWorkspace()
+        : this.connectWorkspace(target)
+      void connect.then(
         (sessionId) => {
           if (disposed) return
           if (this.sessions.list.getSnapshot().current === undefined) {
@@ -168,8 +192,8 @@ export class WorkspaceRuntime implements IWorkspaces {
    * The shared New Session action behind the shell entry points (sidebar
    * button, workspace browser): resolve the target Workspace — explicit wins,
    * then the current Session's Workspace, then the recent-Workspace
-   * projection — connect its blank session and navigate there; with no
-   * Workspace at all, clear the selection into the New Session view state.
+   * projection — connect its blank session and navigate there. With no
+   * registered Workspace, create a Session in the Host cwd.
    * Connect failures are non-fatal (console diagnostics; the current view
    * stays usable).
    * @param workspaceId - explicit target Workspace for scoped actions.
@@ -181,11 +205,10 @@ export class WorkspaceRuntime implements IWorkspaces {
       ? undefined
       : workspace.items.find(item => item.sessionIds.includes(current))?.workspaceId
     const target = workspaceId ?? currentWorkspaceId ?? workspace.recentWorkspaceId
-    if (target === undefined) {
-      this.sessions.clear()
-      return
-    }
-    void this.connectWorkspace(target).then(
+    const connect = target === undefined
+      ? this.connectDefaultWorkspace()
+      : this.connectWorkspace(target)
+    void connect.then(
       (sessionId) => { this.sessions.open(sessionId) },
       (reason: unknown) => { console.warn('new session failed:', reason) },
     )

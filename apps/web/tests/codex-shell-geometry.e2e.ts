@@ -86,6 +86,10 @@ describe('web e2e: Codex-style desktop shell geometry', () => {
     tripwire = watchConsole(page)
     await page.goto(scaffold.baseUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
+    // The Host cwd is the implicit default Workspace. A fresh install must be
+    // immediately writable before the user manually selects another folder.
+    await page.locator('textarea:enabled[placeholder="Describe what you want to build"]')
+      .waitFor({ timeout: 15_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
     await page.locator('[data-composer-card]').waitFor({ timeout: 15_000 })
   }, 120_000)

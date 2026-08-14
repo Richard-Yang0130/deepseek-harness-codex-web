@@ -93,7 +93,7 @@ export function ConversationRoot({
     ?? (sessionId === undefined
       ? undefined
       : sessionWorkspace?.title
-        ?? (workspaces.phase === 'ready' || cwd === undefined || cwd === ''
+        ?? (cwd === undefined || cwd === ''
           ? undefined
           : workspaceLabel(cwd)))
 
@@ -123,16 +123,15 @@ export function ConversationRoot({
     </div>
   )
 
-  // The placeholder chip ("Choose workspace") accompanies the inert input:
-  // no workspace picked yet (cold start, no session at all), or a blank
-  // session whose workspace vanished (deleted from the sidebar). The bar is
-  // ONE session-maybe slot rendered unconditionally — inert is a prop, not a
-  // different tree, so the textarea DOM survives the transition. Only the
-  // dedicated chip opens the picker in the default bar.
-  const inert = sessionId === undefined || (hero && chipTitle === undefined)
-  // A raised block is the same inert posture with the blocker's own reason:
-  // one disabled textarea, never a second tree. The no-workspace state wins
-  // when both hold — picking a workspace is the earlier prerequisite.
+  // Before startup creates or restores a Session, the resident bar is inert.
+  // A Session without a registered Workspace is still live: the Host bound it
+  // to its cwd, which the chip displays as the implicit default Workspace.
+  // The bar remains ONE session-maybe slot rendered unconditionally, so the
+  // textarea DOM survives the transition. Only the dedicated chip opens the
+  // picker in the default bar.
+  const inert = sessionId === undefined
+  // A raised block uses the same resident textarea with the blocker's reason;
+  // the pre-Session state still wins until startup has a Session to operate on.
   const blocked = !inert && composerBlock !== undefined
   const inputBar = renderSlot('conversation.composer.bar', {
     variant: hero ? 'hero' : 'composer',
