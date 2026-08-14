@@ -1,0 +1,108 @@
+/** Desktop presentation contract for the Codex-style DeepSeek Harness shell. */
+
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import type { Browser, Page } from 'playwright'
+import { chromium } from 'playwright'
+import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
+import {
+  assertFixtureInventory, compareOrRefreshGolden, launchWebScaffold, watchConsole,
+  webSnapshotMode, type WebScaffold,
+} from './scaffold.ts'
+import { connectFreshWorkspace, newEnglishPage, saveFailureShot } from './support.ts'
+
+const SNAPSHOT_DIR = fileURLToPath(new URL('./snapshots/codex-shell-geometry', import.meta.url))
+const GEOMETRY_EXPECTED = join(SNAPSHOT_DIR, 'geometry.expected.md')
+const MODE = webSnapshotMode()
+const VIEWPORT = { width: 1440, height: 900 }
+
+interface ShellGeometry {
+  viewportWidth: number
+  viewportHeight: number
+  sidebarWidth: number
+  composerWidth: number
+  composerBottom: number
+  detailsWidth: number
+}
+
+function measureShell(page: Page): Promise<ShellGeometry> {
+  return page.evaluate(() => {
+    const frame = document.querySelector<HTMLElement>('[data-details-collapsed]')
+    if (frame === null) throw new Error('collapsed-details shell frame is not mounted')
+    const sidebar = frame.children.item(0)
+    const details = frame.children.item(2)
+    const composer = document.querySelector<HTMLElement>('[data-composer-card]')
+    if (!(sidebar instanceof HTMLElement)) throw new Error('sidebar column is not mounted')
+    if (!(details instanceof HTMLElement)) throw new Error('details column is not mounted')
+    if (composer === null) throw new Error('composer card is not mounted')
+    const sidebarBox = sidebar.getBoundingClientRect()
+    const detailsBox = details.getBoundingClientRect()
+    const composerBox = composer.getBoundingClientRect()
+    return {
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      sidebarWidth: sidebarBox.width,
+      composerWidth: composerBox.width,
+      composerBottom: window.innerHeight - composerBox.bottom,
+      detailsWidth: detailsBox.width,
+    }
+  })
+}
+
+function renderGeometry(geometry: ShellGeometry): string {
+  return [
+    '# Codex-style desktop shell geometry',
+    '',
+    `- Viewport: ${String(geometry.viewportWidth)}x${String(geometry.viewportHeight)}px`,
+    `- Sidebar width: ${String(geometry.sidebarWidth)}px`,
+    `- Composer width: ${String(geometry.composerWidth)}px`,
+    `- Composer bottom inset: ${String(geometry.composerBottom)}px`,
+    `- Closed details width: ${String(geometry.detailsWidth)}px`,
+  ].join('\n')
+}
+
+describe('web e2e: Codex-style desktop shell geometry', () => {
+  let scaffold: WebScaffold
+  let browser: Browser
+  let page: Page
+  let tripwire: ReturnType<typeof watchConsole>
+
+  beforeAll(async () => {
+    scaffold = await launchWebScaffold({})
+    browser = await chromium.launch()
+    page = await newEnglishPage(browser, VIEWPORT.height)
+    await page.setViewportSize(VIEWPORT)
+    tripwire = watchConsole(page)
+    await page.goto(scaffold.baseUrl, { waitUntil: 'load' })
+    await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
+    await connectFreshWorkspace(page, scaffold.workspaceCwd)
+    await page.locator('[data-composer-card]').waitFor({ timeout: 15_000 })
+  }, 120_000)
+
+  afterAll(async () => {
+    await browser?.close()
+    await scaffold?.close()
+  })
+
+  it('uses the approved DeepSeek identity and desktop shell anchors', async () => {
+    onTestFailed(() => saveFailureShot(page, 'web-e2e-codex-shell-geometry'))
+    await page.getByText('What should we do in DeepSeek Harness?', { exact: true })
+      .waitFor({ timeout: 15_000 })
+    expect(await page.getByText(/Codex|OpenAI/).count()).toBe(0)
+    const geometry = await measureShell(page)
+    expect(geometry).toEqual({
+      viewportWidth: 1440,
+      viewportHeight: 900,
+      sidebarWidth: 256,
+      composerWidth: 820,
+      composerBottom: 24,
+      detailsWidth: 0,
+    })
+    await compareOrRefreshGolden(GEOMETRY_EXPECTED, renderGeometry(geometry), MODE)
+    expect(tripwire.pageErrors).toEqual([])
+  })
+
+  it('keeps the geometry fixture inventory explicit', async () => {
+    await assertFixtureInventory(SNAPSHOT_DIR, ['geometry.expected.md'])
+  })
+})
