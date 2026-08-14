@@ -24,14 +24,14 @@
   overflow: visible;
 }
 
-/* figma 34:10411: fish + title, gap 10, centered; 26/32 wt500. The preview
-   badge is a product addition outside that source: a mono superscript pill
-   riding the title's top-right. */
+/* The Codex reference stacks its product mark above the prompt. DeepSeek's
+   real fish asset occupies that mark seat; the copy remains centered below. */
 .headline {
   display: grid;
-  grid-template-columns: 34px auto;
-  column-gap: 10px;
+  grid-template-rows: 34px auto;
+  row-gap: 22px;
   align-items: center;
+  justify-items: center;
   justify-content: center;
   font-size: 30px;
   line-height: 38px;
@@ -40,8 +40,8 @@
 }
 
 .headlineText {
-  grid-row: 1;
-  grid-column: 2;
+  grid-row: 2;
+  grid-column: 1;
 }
 
 /* Keep hover detection on a stationary box while the mark moves within it. */

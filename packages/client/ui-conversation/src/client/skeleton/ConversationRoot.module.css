@@ -361,7 +361,7 @@
 /* Hero: the composer sits inside the session scroll body; center there so
    the tree seat matches active (sticky footer) without a Root remount. */
 .root[data-phase='hero'] .scrollBody {
-  overflow-y: hidden;
+  overflow-y: auto;
 }
 
 .root[data-phase='hero'] .composerSeat {
