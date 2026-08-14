@@ -44,3 +44,11 @@ That reachability is incidental, not a guarantee — if it ever leaves the graph
 mirror the helper like the rest.
 
 Nothing mechanically enforces this rule; keep it in review.
+
+## Desktop presentation contract
+
+`codex-shell-geometry.e2e.ts` records the stable 1440×900 application anchors
+for the Codex-style DeepSeek Harness shell. It complements, rather than replaces,
+the behavior-focused replay scenarios: the test measures the navigation rail,
+composer, and closed details column while the existing suites continue to prove
+the stores, RPC calls, session events, and plugin slots behind those surfaces.

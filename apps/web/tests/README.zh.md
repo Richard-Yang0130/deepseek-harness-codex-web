@@ -35,3 +35,9 @@ harness 的用途，且这两个包本来就在 Host 图中。另外，chat 场�
 偶然而非保证——一旦它离开该图，就像其余情形那样镜像该 helper。
 
 没有任何机制强制这条规则；靠 review 守住它。
+
+## 桌面端展示合同
+
+`codex-shell-geometry.e2e.ts` 记录 Codex 风格 DeepSeek Harness 外壳在
+1440×900 下的稳定应用锚点。它补充而不替代行为回放场景：该测试测量导航栏、输入框和关闭状态
+的详情栏，而已有套件继续验证这些界面背后的 store、RPC 调用、Session Event 与插件 slot。
