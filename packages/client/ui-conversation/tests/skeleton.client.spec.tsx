@@ -286,9 +286,9 @@ describe('ConversationRoot resident composer', () => {
     expect(seat('conversation.input.plan')).toEqual({ locked: true })
   })
 
-  it('lets the no-workspace posture win over a block', () => {
-    // Picking a workspace is the earlier prerequisite; naming a model first
-    // would send the user somewhere they cannot act yet.
+  it('keeps model recovery available in a Host-default Session', () => {
+    // An unregistered Workspace is no longer an inert prerequisite: the Host
+    // cwd Session is live, so an ordinary model block owns the composer.
     const b = mount(conversationSnapshot({ composerPhase: 'blank' }), [], undefined, {
       summaryBlank: true,
       composerBlock: { reason: 'select a model first' },
@@ -297,9 +297,9 @@ describe('ConversationRoot resident composer', () => {
     expect(box.disabled).toBe(true)
     expect(box.readOnly).toBe(false)
     expect(box.getAttribute('aria-haspopup')).toBeNull()
-    expect(box.placeholder).not.toBe('select a model first')
+    expect(box.placeholder).toBe('select a model first')
     const modelSeat = b.seatOwners.filter(call => call.key === 'conversation.input.model').at(-1)?.owner
-    expect(modelSeat).toEqual({ locked: true })
+    expect(modelSeat).toEqual({ locked: false })
   })
 
   it('keeps composer text in the machine, mirrors to the chat store, and submits through the sink', () => {
@@ -413,6 +413,19 @@ describe('ConversationRoot resident composer', () => {
     expect(root?.getAttribute('data-phase')).toBe('hero')
     expect(b.view.getByText('你想在 DeepSeek Harness 中完成什么？')).toBeTruthy()
     expect(b.view.getByRole('textbox')).toBeTruthy()
+  })
+
+  it('keeps a blank Host-default Session editable without a registered Workspace', () => {
+    const b = mount(
+      conversationSnapshot({ composerPhase: 'blank', blank: true }),
+      [],
+      undefined,
+      { summaryBlank: true },
+    )
+    const box = b.view.getByRole('textbox') as HTMLTextAreaElement
+    expect(box.disabled).toBe(false)
+    expect(box.readOnly).toBe(false)
+    expect(b.view.getByRole('button', { name: '选择工作区' }).textContent).toContain('one')
   })
 
   it('same textarea DOM node survives the hero → active flip into the sticky scrollport', () => {
