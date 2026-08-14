@@ -29,7 +29,7 @@ The command starts the Web UI, served at `http://127.0.0.1:3080` by default. See
 To run from a repository checkout:
 
 ```sh
-git clone https://github.com/lsyloveyjw/deepseek-harness-codex-web.git
+git clone https://github.com/Richard-Yang0130/deepseek-harness-codex-web.git
 cd deepseek-harness-codex-web
 pnpm install
 pnpm run build
@@ -38,7 +38,7 @@ pnpm dsh web
 
 ## Community and support
 
-- Submit adaptation-specific feedback or bug reports through this repository's [GitHub Issues](https://github.com/lsyloveyjw/deepseek-harness-codex-web/issues).
+- Submit adaptation-specific feedback or bug reports through this repository's [GitHub Issues](https://github.com/Richard-Yang0130/deepseek-harness-codex-web/issues).
 - Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
 - Join <a href="https://discord.gg/Ycq5dCaS4">DeepSeek Harness Discord community</a>.
 
