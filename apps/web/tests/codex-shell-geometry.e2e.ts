@@ -106,6 +106,8 @@ describe('web e2e: Codex-style desktop shell geometry', () => {
     expect(await page.getByText(/Codex|OpenAI/).count()).toBe(0)
     await page.getByText('New chat', { exact: true }).waitFor({ timeout: 15_000 })
     await page.getByText('Projects', { exact: true }).waitFor({ timeout: 15_000 })
+    await page.getByRole('button', { name: /Select model, current DeepSeek-V4-Flash/ })
+      .waitFor({ timeout: 15_000 })
     const geometry = await measureShell(page)
     expect(geometry).toEqual({
       viewportWidth: 1440,
@@ -119,6 +121,42 @@ describe('web e2e: Codex-style desktop shell geometry', () => {
       workspaceTriggerMaskImage: 'none',
     })
     await compareOrRefreshGolden(GEOMETRY_EXPECTED, renderGeometry(geometry), MODE)
+    expect(tripwire.pageErrors).toEqual([])
+  })
+
+  it('centers the rail controls and peeks the full sidebar on hover', async () => {
+    await page.setViewportSize({ width: 844, height: 753 })
+    const frame = page.locator('[data-sidebar-collapsed]')
+    await frame.waitFor({ timeout: 15_000 })
+    const sidebar = page.locator('[data-sidebar-column]')
+    await page.waitForFunction(() => {
+      const column = document.querySelector<HTMLElement>('[data-sidebar-column]')
+      return column !== null && Math.abs(column.getBoundingClientRect().width - 56) <= 0.5
+    })
+    const alignment = await page.evaluate(() => {
+      const column = document.querySelector<HTMLElement>('[data-sidebar-column]')
+      const icon = document.querySelector<SVGElement>('[data-codex-new-chat] svg')
+      if (column === null || icon === null) throw new Error('collapsed sidebar geometry is unavailable')
+      const columnBox = column.getBoundingClientRect()
+      const iconBox = icon.getBoundingClientRect()
+      return Math.abs((columnBox.left + columnBox.width / 2) - (iconBox.left + iconBox.width / 2))
+    })
+    expect(alignment).toBeLessThanOrEqual(0.5)
+
+    await sidebar.hover()
+    await page.waitForFunction(() => {
+      const column = document.querySelector<HTMLElement>('[data-sidebar-column]')
+      return !document.querySelector('[data-sidebar-collapsed]')
+        && column !== null && Math.abs(column.getBoundingClientRect().width - 256) <= 0.5
+    })
+    expect(Math.abs(((await sidebar.boundingBox())?.width ?? 0) - 256)).toBeLessThanOrEqual(0.5)
+    await page.mouse.move(600, 100)
+    await page.waitForFunction(() => {
+      const column = document.querySelector<HTMLElement>('[data-sidebar-column]')
+      return document.querySelector('[data-sidebar-collapsed]') !== null
+        && column !== null && Math.abs(column.getBoundingClientRect().width - 56) <= 0.5
+    })
+    expect(Math.abs(((await sidebar.boundingBox())?.width ?? 0) - 56)).toBeLessThanOrEqual(0.5)
     expect(tripwire.pageErrors).toEqual([])
   })
 

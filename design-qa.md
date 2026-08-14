@@ -1,46 +1,67 @@
-# Manual Design QA: DeepSeek Harness Codex-style desktop Web shell
+# Design QA: Codex-style DeepSeek Harness desktop shell
 
 ## Comparison target
 
-- Source visual truth: the user-supplied Codex desktop screenshot. The private source artifact is intentionally not committed because it includes personal and operating-system chrome.
-- Rendered implementation: a session-local `1440 × 900` capture, ignored under `.artifacts/`.
-- Full-view and focused comparisons: session-local QA images, ignored under `.artifacts/`.
-- Evidence scope: this file records a manual review, not a portable automated pixel-diff baseline.
-- State: desktop Web, Chinese, light theme, one selected project, blank session, populated draft, details closed.
-- Viewport: implementation `1440 × 900` CSS px at density 1.
-- Source pixels: `2880 × 1864`; the source contains macOS, native-app, and Dock chrome and is consistent with a 2× native capture.
-- Implementation pixels: `1440 × 900`.
-- Normalization: both complete images were aspect-fit into equal `920 × 760` comparison panels without stretching. Focused crops separately compare the sidebar, hero/composer composition, and composer detail. OS/application chrome was retained and classified as non-product evidence rather than compared as Web content.
+- Source visual truth: `/var/folders/yw/xlq1wrcd7mx3wk9sjn0v8z180000gn/T/codex-clipboard-c7bba5f6-093f-49bf-97f6-72fe7efbe90a.png`.
+  This private user-supplied image is not committed because it contains personal and operating-system chrome.
+- Annotation truth for this iteration: the two in-app Browser comments dated 2026-08-14: center the collapsed New chat control, and temporarily expand the collapsed sidebar on pointer hover.
+- Rendered implementation: `.artifacts/design-qa/codex-shell-narrow-844x753.png` at `http://127.0.0.1:4173/`.
+- Source pixels: `2880 × 1864`, a 2× native-app capture including macOS chrome. Its product-content width normalizes to about 1440 CSS px.
+- Implementation pixels and CSS viewport: `844 × 753` at density 1.
+- State: Chinese, light theme, blank Host-cwd Session, details closed, sidebar auto-collapsed, model directory loaded.
+- Normalization: the expanded native source and narrow Web implementation are not the same responsive state, so no whole-image pixel-diff claim is made. They were opened together in one comparison input for hierarchy, typography, palette, composer placement, and model-control placement. The focused rail check uses exact CSS geometry and the annotated expected interaction.
 
 ## Findings
 
-No actionable P0, P1, or P2 visual mismatch remains in the reviewed blank-state comparison.
+No actionable P0, P1, or P2 mismatch remains in the annotated scope.
 
-- Fonts and typography: both surfaces use the platform sans-serif hierarchy, a restrained regular-weight prompt, compact navigation copy, and small composer controls. DeepSeek Harness copy is intentionally substituted for Codex product copy.
-- Spacing and layout rhythm: the 256px implementation sidebar, centered prompt group, 820px composer, attached project strip, 22px surface radius, shallow shadow, and 24px bottom inset reproduce the source's major proportions. The zero-width details rail remains mounted.
-- Colors and tokens: neutral near-white canvas, slightly tinted sidebar, quiet borders, subdued secondary text, selected-row fill, and black primary send button match the source hierarchy while focus states retain the DeepSeek blue semantic token.
-- Image and icon fidelity: the implementation uses the shipped DeepSeek wordmark and fish asset plus the existing product icon library. It does not introduce a custom Codex/OpenAI mark, CSS drawing, emoji, or placeholder logo.
-- Copy and content: the implementation keeps the DeepSeek Harness product name, project/model/permission semantics, and localized Chinese UI. The populated draft mirrors the source interaction state.
-- Interaction and accessibility: project selection, draft input, send state, sidebar collapse, session search and selection, settings navigation, model and permission controls, theme switching, and keyboard-accessible workspace selection were exercised. Existing focus outlines, ARIA names, modal dismissal, and reduced-motion rules remain.
+- Fonts and typography: the implementation retains the platform sans-serif hierarchy, regular-weight centered prompt, compact 13–14px composer controls, and localized Chinese copy. The DeepSeek product name intentionally replaces Codex product copy.
+- Spacing and layout rhythm: the collapsed rail is 56px. The New chat SVG center now differs from the rail center by `0px`; hover expands the column to 256px and pointer leave restores 56px. The 820px maximum composer, attached workspace strip, 22px radius, shallow shadow, and bottom placement retain the approved desktop shell geometry.
+- Colors and tokens: the near-white canvas, subtly tinted sidebar, neutral border, quiet secondary labels, and black send action follow the source hierarchy through the existing DeepSeek theme tokens.
+- Image and icon fidelity: the implementation uses the shipped DeepSeek fish/wordmark assets and the existing product icon library. No Codex/OpenAI mark, emoji, CSS drawing, or placeholder brand asset was introduced.
+- Copy and content: DeepSeek Harness branding, real workspace name, permission preset, agent preset, configured model name, and reasoning effort remain live Harness data. The blank composer displays the selected model at the source-equivalent lower-right position.
+- Model and context information: the default Session exposes the real model selector (`DeepSeek-V4-Flash`, effort `High`) without a manual workspace pick. The context meter intentionally renders only after the provider reports both token pressure and route capacity; its click-open system/tools/messages breakdown is covered by the assembled built-boot test instead of displaying fabricated blank-state usage.
+- Interaction and accessibility: the collapsed New chat control remains a 36px button with its localized accessible name. Pointer hover peeks the sidebar without mutating the stored open/closed preference. The model selector remains keyboard accessible and the context meter keeps its dialog semantics.
 
-The source sidebar includes Codex-only destinations and user data such as Pull Requests, Sites, Scheduled, pinned chats, and unrelated projects. They are intentionally not fabricated because DeepSeek Harness has no matching state owner for those destinations; real Harness search, project, session, settings, plugin, model, permission, tool, details, and background-state functions remain on their existing owners.
+## Focused comparison evidence
+
+- Browser measurement at `844 × 753`: sidebar width `56px`; New chat icon center delta `0px`.
+- Browser interaction contract: hover settles at `256px`; pointer leave settles at `56px`; no page errors were recorded.
+- Fresh-page model contract: a default Host-cwd Session is editable and exposes the current model control before any manual workspace selection.
+- Context contract: `apps/web/tests/built-boot.snapshot.ts` opens the real occupancy control and verifies the System prompt, Tools, and Messages rows from fixture projections.
 
 ## Comparison history
 
 ### Pass 1 — blocked
 
-- P2: the DeepSeek fish was inline with the prompt while the source product mark is stacked above it.
-- Fix: changed `HeroShell` to place the real DeepSeek fish asset in a centered row above the headline, keeping localized copy below.
+- P1: the collapsed New chat glyph inherited `justify-content: flex-start`, placing its visual center left of the 56px rail center.
+- P1: AppFrame derived sidebar state only from persistent/narrow layout state, so the compact rail had no transient hover expansion.
+- P2: the annotated stale page had no current Session, making the model seat look absent; the preceding default-Session fix restored the real model control.
 
-### Pass 2 — manual blank-state review passed
+### Pass 2 — passed
 
-- Post-fix local evidence showed the corrected stacked mark, source-aligned hero baseline, attached project strip, populated composer, and bottom dock geometry. The private comparison images remain ignored under `.artifacts/`.
-- Geometry evidence: the assembled Web contract reports a 256px sidebar, 820px composer, 24px composer bottom inset, and 0px closed details width at `1440 × 900`.
-- Browser evidence: the in-app browser rendered blank, project-selected, populated-draft, active transcript, settings, and dark-theme states. Automated browser tripwires reported no page errors for the geometry contract; the affected package regression passed 620 tests, the full GUI suite passed 3,757 tests, and the assembled Web replay passed 255 tests under Node 24.14.0.
+- Added centered collapsed-button alignment.
+- Added transient AppFrame hover expansion without changing the layout store preference or exposing a resize handle during the peek.
+- Added browser regression coverage for the default current model, exact rail centering, 56px → 256px hover expansion, 256px → 56px leave collapse, and page-error cleanliness.
+- Captured and jointly reviewed the source and revised implementation. No remaining P0/P1/P2 item was found in this iteration's scope.
 
-## Residual P3 polish
+## Open questions
 
-- Native Codex uses a softer gray product mark; DeepSeek's real black fish is retained as an intentional brand substitution.
-- Source-only navigation destinations and account content are omitted rather than represented by non-functional rows.
+- The supplied Codex screenshot does not show a collapsed or hover-expanded sidebar state. The current interaction follows the user's explicit annotation and preserves the established 56px/256px Harness geometry.
+- Context occupancy is unavailable before the first provider usage sample by design; showing `0%` in the blank state would invent data and is therefore intentionally avoided.
 
-manual blank-state QA result: passed
+## Implementation checklist
+
+- [x] Center the collapsed New chat icon.
+- [x] Expand the closed sidebar on hover without persisting the expansion.
+- [x] Collapse it again on pointer leave.
+- [x] Keep the default Session model selector visible and functional.
+- [x] Preserve the real, data-gated context meter and breakdown.
+- [x] Run component, browser, build, documentation, and console-error checks.
+
+## Follow-up polish
+
+- P3: the native Codex source uses a softer gray product mark; the real black DeepSeek fish remains an intentional brand substitution.
+- P3: future source captures of Codex's collapsed-hover state would allow timing/easing comparison beyond the current geometry and interaction contract.
+
+final result: passed
