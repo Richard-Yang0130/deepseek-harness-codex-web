@@ -19,7 +19,7 @@
      the input card clears the bare clearance, so the input card stays exactly
      content + 32px at every width. Declared on the root because the
      transcript and the composer seat are sibling subtrees. */
-  --dsh-chat-content-width: 748px;
+  --dsh-chat-content-width: 788px;
   --dsh-composer-card-max-width: calc(var(--dsh-chat-content-width) + 32px);
   --dsh-composer-side-clearance: 16px;
   --dsh-composer-dock-inset: 8px;
@@ -312,12 +312,14 @@
    block for position:fixed descendants (pickers/modals), shrinking them. */
 .composerHero {
   position: relative; /* .heroGlow positioning context */
+  flex: 1;
   align-self: center;
+  min-height: 0;
   /* figma 75:8208 drew 12 between all three rows; the workspace row now sits
      8 above the card (its margin-top restores 12 under the hero chrome). */
   gap: 8px;
   /* Foot inside the centered box floats the stack a bit above true center. */
-  padding-bottom: 32px;
+  padding-bottom: 24px;
   /* Card cap + both clearances: the hero input card lands at exactly the same
      width as the docked composer at every viewport. */
   width: min(calc(var(--dsh-composer-card-max-width) + 2 * var(--dsh-composer-side-clearance)), 100%);
@@ -337,25 +339,34 @@
   width: calc(100% * 1051 / 776);
   aspect-ratio: 1051 / 468;
   transform: translate(-50%, 50%);
+  opacity: 0;
   pointer-events: none;
 }
 
 .heroWorkspaceRow {
+  position: relative;
+  z-index: 0;
   display: flex;
   align-items: center;
   gap: 2px;
   min-width: 0;
-  margin-top: 4px;
-  /* figma drew px 8; nudged +12 so the chip's folder glyph lines up closer to
-     the card's inner controls below. */
-  padding-left: 20px;
+  margin: 4px 16px -28px;
+  padding: 12px 20px 32px;
+  border: 1px solid var(--dsw-alias-border-l2-darkmode-thin);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--dsw-specific-sidebar-fill);
 }
 
 /* Hero: the composer sits inside the session scroll body; center there so
    the tree seat matches active (sticky footer) without a Root remount. */
 .root[data-phase='hero'] .scrollBody {
-  justify-content: center;
-  overflow-y: auto;
+  overflow-y: hidden;
+}
+
+.root[data-phase='hero'] .composerSeat {
+  flex: 1;
+  min-height: 0;
 }
 
 /* Settling (session replaying, hero/docked unknown): keep the composer seat

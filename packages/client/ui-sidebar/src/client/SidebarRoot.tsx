@@ -161,6 +161,7 @@ export function SidebarRoot({
         <button
           type="button"
           className={css.newSession}
+          data-codex-new-chat
           aria-label={t('session.new.label')}
           onClick={() => { startSession() }}
         >
