@@ -29,7 +29,7 @@ npx @deepseek-ai/dsh web
 如需从仓库源码运行：
 
 ```sh
-git clone https://github.com/lsyloveyjw/deepseek-harness-codex-web.git
+git clone https://github.com/Richard-Yang0130/deepseek-harness-codex-web.git
 cd deepseek-harness-codex-web
 pnpm install
 pnpm run build
@@ -38,7 +38,7 @@ pnpm dsh web
 
 ## 社区与支持
 
-- 欢迎通过本仓库的 [GitHub Issues](https://github.com/lsyloveyjw/deepseek-harness-codex-web/issues) 提交与改造版有关的反馈或 bug 报告。
+- 欢迎通过本仓库的 [GitHub Issues](https://github.com/Richard-Yang0130/deepseek-harness-codex-web/issues) 提交与改造版有关的反馈或 bug 报告。
 - 为你的插件仓库添加 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题，便于被发现。
 - 欢迎加入 DeepSeek Harness 企微群：扫码添加企微小助手并填写入群问卷，完成后小助手会邀请你入群。
 
