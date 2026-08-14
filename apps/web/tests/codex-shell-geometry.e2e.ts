@@ -23,6 +23,9 @@ interface ShellGeometry {
   composerWidth: number
   composerBottom: number
   detailsWidth: number
+  newChatBorderWidth: string
+  workspaceTriggerOverlayContent: string
+  workspaceTriggerMaskImage: string
 }
 
 function measureShell(page: Page): Promise<ShellGeometry> {
@@ -32,9 +35,11 @@ function measureShell(page: Page): Promise<ShellGeometry> {
     const sidebar = frame.children.item(0)
     const details = frame.children.item(2)
     const composer = document.querySelector<HTMLElement>('[data-composer-card]')
+    const newChat = document.querySelector<HTMLElement>('[data-codex-new-chat]')
     if (!(sidebar instanceof HTMLElement)) throw new Error('sidebar column is not mounted')
     if (!(details instanceof HTMLElement)) throw new Error('details column is not mounted')
     if (composer === null) throw new Error('composer card is not mounted')
+    if (newChat === null) throw new Error('Codex-style New chat row is not mounted')
     const sidebarBox = sidebar.getBoundingClientRect()
     const detailsBox = details.getBoundingClientRect()
     const composerBox = composer.getBoundingClientRect()
@@ -45,6 +50,9 @@ function measureShell(page: Page): Promise<ShellGeometry> {
       composerWidth: composerBox.width,
       composerBottom: window.innerHeight - composerBox.bottom,
       detailsWidth: detailsBox.width,
+      newChatBorderWidth: getComputedStyle(newChat).borderTopWidth,
+      workspaceTriggerOverlayContent: getComputedStyle(composer, '::after').content,
+      workspaceTriggerMaskImage: getComputedStyle(composer, '::after').maskImage,
     }
   })
 }
@@ -58,6 +66,9 @@ function renderGeometry(geometry: ShellGeometry): string {
     `- Composer width: ${String(geometry.composerWidth)}px`,
     `- Composer bottom inset: ${String(geometry.composerBottom)}px`,
     `- Closed details width: ${String(geometry.detailsWidth)}px`,
+    `- New chat border width: ${geometry.newChatBorderWidth}`,
+    `- Workspace trigger overlay: ${geometry.workspaceTriggerOverlayContent}`,
+    `- Workspace trigger mask: ${geometry.workspaceTriggerMaskImage}`,
   ].join('\n')
 }
 
@@ -89,6 +100,8 @@ describe('web e2e: Codex-style desktop shell geometry', () => {
     await page.getByText('What should we do in DeepSeek Harness?', { exact: true })
       .waitFor({ timeout: 15_000 })
     expect(await page.getByText(/Codex|OpenAI/).count()).toBe(0)
+    await page.getByText('New chat', { exact: true }).waitFor({ timeout: 15_000 })
+    await page.getByText('Projects', { exact: true }).waitFor({ timeout: 15_000 })
     const geometry = await measureShell(page)
     expect(geometry).toEqual({
       viewportWidth: 1440,
@@ -97,6 +110,9 @@ describe('web e2e: Codex-style desktop shell geometry', () => {
       composerWidth: 820,
       composerBottom: 24,
       detailsWidth: 0,
+      newChatBorderWidth: '0px',
+      workspaceTriggerOverlayContent: 'none',
+      workspaceTriggerMaskImage: 'none',
     })
     await compareOrRefreshGolden(GEOMETRY_EXPECTED, renderGeometry(geometry), MODE)
     expect(tripwire.pageErrors).toEqual([])

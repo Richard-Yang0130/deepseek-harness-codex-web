@@ -98,7 +98,7 @@ export function ConversationRoot({
           : workspaceLabel(cwd)))
 
   const heroWorkspaceRow = (
-    <div className={css.heroWorkspaceRow}>
+    <div className={css.heroWorkspaceRow} data-composer-project-bar>
       <WorkspaceChip
         buttonRef={pickerAnchor}
         label={chipTitle}

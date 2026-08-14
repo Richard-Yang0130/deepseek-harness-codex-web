@@ -20,7 +20,7 @@
 - button "Settings":
   - img
   - text: Settings
-- text: Into the Unknown Preview
+- text: What should we do in DeepSeek Harness?
 - button "Choose workspace":
   - img
   - text: workspace
