@@ -1,10 +1,10 @@
-- button "New session"
+- button "New chat"
 - button "Collapse sidebar":
   - img
-- button "New session":
+- button "New chat":
   - img
-  - text: New Session
-- text: Workspaces
+  - text: New chat
+- text: Projects
 - button "Search sessions":
   - img
 - textbox "Search sessions..."

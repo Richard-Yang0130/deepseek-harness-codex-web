@@ -117,7 +117,8 @@ export function HeroShell({ t, children }: HeroShellProps) {
     <div className={css.root}>
       <div className={css.stack}>
         <div className={css.headline}>
-          {/* figma 34:10412: fish 34×25 leading the headline, gap 10. */}
+          {/* Codex reference: the DeepSeek fish occupies the brand-mark seat
+              above the centered prompt. */}
           <span className={css.fishHitbox}>
             <FishLogo size={34} className={css.fish} />
           </span>
