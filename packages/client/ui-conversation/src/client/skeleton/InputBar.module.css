@@ -81,24 +81,6 @@
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
-/* No-workspace remains a full-card picker target, but keeps the same solid
-   Codex-style surface as the live composer so choosing a project does not
-   visually replace the shell. */
-.cardWorkspaceTrigger {
-  cursor: pointer;
-}
-
-/* Disabled toolbar controls neither receive nor swallow clicks in the trigger
-   state: pointer events fall through to the card's own click handler, making
-   the full capsule one pick target. */
-.cardWorkspaceTrigger :disabled {
-  pointer-events: none;
-}
-
-.cardWorkspaceTrigger:hover {
-  border-color: var(--dsw-alias-border-l1);
-}
-
 .accessory {
   display: flex;
   align-items: center;

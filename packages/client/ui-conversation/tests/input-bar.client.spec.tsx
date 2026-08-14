@@ -964,7 +964,7 @@ describe('running and lock semantics', () => {
     expect(custom.textarea.placeholder).toBe('Custom placeholder')
   })
 
-  it('the inert textarea opens the Workspace picker by pointer or keyboard', () => {
+  it('the inert textarea stays disabled instead of acting as the Workspace picker', () => {
     const onRequestWorkspace = vi.fn()
     const { view, textarea } = bench({
       inert: true,
@@ -972,30 +972,22 @@ describe('running and lock semantics', () => {
       onRequestWorkspace,
       placeholder: '选择一个工作区开始',
     })
-    expect(textarea.disabled).toBe(false)
-    expect(textarea.readOnly).toBe(true)
-    expect(textarea.getAttribute('aria-haspopup')).toBe('menu')
-    expect(textarea.getAttribute('aria-expanded')).toBe('false')
+    expect(textarea.disabled).toBe(true)
+    expect(textarea.readOnly).toBe(false)
+    expect(textarea.getAttribute('aria-haspopup')).toBeNull()
+    expect(textarea.getAttribute('aria-expanded')).toBeNull()
     expect((view.getByLabelText('命令') as HTMLButtonElement).disabled).toBe(true)
 
     fireEvent.click(textarea)
     fireEvent.keyDown(textarea, { key: 'Enter' })
     fireEvent.keyDown(textarea, { key: ' ' })
-    expect(onRequestWorkspace).toHaveBeenCalledTimes(3)
+    expect(onRequestWorkspace).not.toHaveBeenCalled()
 
-    // The WHOLE capsule is the pick target, and its pointerdown never reaches
-    // the document — the open picker's outside-close must not race the reopen.
+    // The dedicated Workspace chip is the only picker trigger. The composer
+    // capsule itself remains inert until a Session exists.
     const card = view.container.querySelector('[data-composer-card]') as HTMLElement
     fireEvent.click(card)
-    expect(onRequestWorkspace).toHaveBeenCalledTimes(4)
-    const onDocumentPointerDown = vi.fn()
-    document.addEventListener('pointerdown', onDocumentPointerDown)
-    try {
-      fireEvent.pointerDown(card)
-    } finally {
-      document.removeEventListener('pointerdown', onDocumentPointerDown)
-    }
-    expect(onDocumentPointerDown).not.toHaveBeenCalled()
+    expect(onRequestWorkspace).not.toHaveBeenCalled()
   })
 
   it('the plan projection swaps the placeholder while its effective target is plan mode', () => {

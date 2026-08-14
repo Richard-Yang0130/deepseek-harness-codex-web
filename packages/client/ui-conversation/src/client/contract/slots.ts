@@ -474,7 +474,7 @@ export interface ComposerBarOwnerProps {
   disabled?: boolean
   /** Whether the shared Workspace picker menu is expanded, regardless of which trigger opened it. */
   workspacePickerOpen?: boolean
-  /** Open the existing Workspace picker from the inert textarea. */
+  /** Open the existing Workspace picker; custom composer entries may expose an additional trigger. */
   onRequestWorkspace?: () => void
   placeholder?: string
   /** Optional content rendered above the textarea. */
